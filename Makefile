@@ -8,6 +8,7 @@ LIBS := $(LIBFT)
 DEPS :=	$(LIBFT_DIR)/libft.h \
 
 SRCS :=	main.c \
+		read_infile.c
 
 OBJS_DIR :=	./objs
 OBJS :=	$(SRCS:%.c=$(OBJS_DIR)/%.o)
@@ -41,6 +42,8 @@ $(LIBFT):
 	-git subtree pull --prefix=libft libft main
 	$(MAKE) -C $(LIBFT_DIR)
 
+libft: $(LIBFT)
+
 clean:
 	rm -f $(OBJS)
 	rm -f $(BONUS_OBJS)
@@ -53,4 +56,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re #bonus
+.PHONY: all clean fclean re libft #bonus

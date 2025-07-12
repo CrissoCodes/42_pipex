@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "libft.h"
+#include <fcntl.h>
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -69,12 +70,14 @@ static ssize_t	file_to_lst(t_list	**content_buff, int fd)
 	return ((n_buffs - 1) * g_read_size + bytes_read);
 }
 
-static char	*list_join(t_list *list, size_t str_len)
+static char	*list_join(t_list *list, ssize_t str_len)
 {
 	char	*full_str;
 	size_t	ind_l;
 	size_t	ind_b;
 
+	if (str_len < 0)
+		return (NULL);
 	full_str = (char *) ft_calloc(str_len + 1, sizeof(char));
 	if (!full_str)
 		return (NULL);
@@ -92,13 +95,25 @@ static char	*list_join(t_list *list, size_t str_len)
 	return (full_str);
 }
 
-ssize_t	read_full_file(char **file_content, int fd)
+ssize_t	read_full_file(char **file_content, char *path_to_file)
 {
+	int		fd;
 	t_list	*content_lst;
 	ssize_t	file_len;
 
+	*file_content = NULL;
+	fd = access(path_to_file, R_OK);
+	if (fd == 0)
+		fd = open(path_to_file, O_RDONLY);
+	if (fd < 0)
+	{
+		perror("Could not open fdf map file");
+		return (1);
+	}
 	file_len = file_to_lst(&content_lst, fd); // Err = -1
 	*file_content = list_join(content_lst, file_len); // Err = Null
 	ft_lstclear(content_lst, free);
-
+	if (*file_content == NULL && file_len != -1)
+		file_len = -1;
+	return (file_len);
 }
