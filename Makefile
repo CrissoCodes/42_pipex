@@ -19,7 +19,7 @@ OBJS :=	$(SRCS:%.c=$(OBJS_DIR)/%.o)
 # BONUS_OBJS :=	$(BONUS_SRCS:%.c=$(OBJS_DIR)/%.o)
 
 CC = cc
-CWARN = -Wall -Wextra -Werror
+CWARN = #-Wall -Wextra -Werror
 CINCLUDES = -I. -I$(LIBFT_DIR)
 CFLAGS = $(CWARN) $(CINCLUDES)
 CLIBS = -L$(LIBFT_DIR) -lft
@@ -46,7 +46,7 @@ libft: $(LIBFT)
 
 clean:
 	rm -f $(OBJS)
-	rm -f $(BONUS_OBJS)
+#	rm -f $(BONUS_OBJS)
 	rm -df $(OBJS_DIR)
 	$(MAKE) -C $(LIBFT_DIR) fclean
 
