@@ -8,6 +8,7 @@ LIBS := $(LIBFT)
 DEPS :=	$(LIBFT_DIR)/libft.h \
 
 SRCS :=	main.c \
+		parenting_101.c \
 		read_infile.c
 
 OBJS_DIR :=	./objs

@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/14 13:49:32 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/14 17:27:51 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,10 +16,31 @@
 #include <fcntl.h>
 #include <stdio.h>
 
+static ssize_t	spawn_children(size_t n_children, pid_t **cpids)
+{
+	ssize_t	tmp;
+
+	*cpids = (pid_t *)ft_calloc(n_children, sizeof(pid_t));
+	if (!(*cpids))
+	{
+		perror("Error allocating memory");
+		return(-1);
+	}
+	tmp = 0;
+	while ((tmp == 0 || (*cpids)[tmp - 1] != 0) && tmp < n_children)
+	{
+		ft_putendl_fd("Spawn child!", 1); // Remove
+		(*cpids)[tmp] = fork();
+		tmp++;
+	}
+	if ((*cpids)[tmp - 1] != 0)
+		return (0);
+	return(tmp);
+}
+
 int	main(int argc, char const *argv[])
 {
-	char	*infile;
-	int		fd_out;
+	pid_t	*cpids;
 	ssize_t	tmp;
 
 	if (argc < 3)//(argc < 5)
@@ -28,25 +49,13 @@ int	main(int argc, char const *argv[])
 (usage: ./pipex <infile> <cmd1> <cmd2> <outfile>)", 2);
 		return (1);
 	}
-	/*tmp = access((char *)argv[argc - 1], W_OK);
+	tmp = spawn_children(argc - 3, &cpids);
+	if (tmp != 0)
+		ft_putendl_fd("Hello! I am a child!", 1); // Remove
 	if (tmp == 0)
-		ft_putendl_fd("File can be accessed", 1);
-	else
-		perror("File can't be accessed");*/
-	fd_out = open((char *)argv[argc - 1], O_RDWR | O_CREAT);
-	if (fd_out < 0)
 	{
-		perror("Outfile can't be opened");
-		return (1);
+		ft_putendl_fd("Hello! I am the parent!", 1); // Remove
+		parent_stuff(argc, argv); // Develop
 	}
-	tmp = read_full_file(&infile, (char *)argv[1]);
-	if (tmp < 0)
-	{
-		close(fd_out);
-		return (1);
-	}
-	//ft_printf("[%s]\n", infile); // Remove
-	write(fd_out, infile, tmp);
-	close(fd_out);
 	return (0);
 }
