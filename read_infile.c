@@ -18,21 +18,20 @@
 
 static const size_t	g_read_size = 1024;
 
-static ssize_t	safe_read(int	fd, char **buff_read)
+static ssize_t	safe_read(int fd, char **buff_read)
 {
-	char			*buff_read;
-	ssize_t			tmp;
+	ssize_t	tmp;
 
-	buff_read = (char *) ft_calloc(g_read_size + 1, sizeof(char));
-	if (!buff_read)
+	*buff_read = (char *) ft_calloc(g_read_size + 1, sizeof(char));
+	if (!(*buff_read))
 		return (-1);
 	tmp = 0;
 	while (tmp <= g_read_size)
-		buff_read[tmp++] = '\0';
-	tmp = read(fd, buff_read, g_read_size);
+		(*buff_read)[tmp++] = '\0';
+	tmp = read(fd, (*buff_read), g_read_size);
 	if (tmp < 0)
 	{
-		free(buff_read);
+		free(*buff_read);
 		*buff_read = NULL;
 		return (-1);
 	}
@@ -52,7 +51,7 @@ static ssize_t	file_to_lst(t_list	**content_buff, int fd)
 	n_buffs = 0;
 	while (bytes_read == g_read_size)
 	{
-		bytes_read = safe_read(fd, *buff_read);
+		bytes_read = safe_read(fd, &buff_read);
 		ft_lstadd_back(&last_node, ft_lstnew(buff_read));
 		if (!buff_read || !last_node || !last_node->next)
 		{
@@ -83,6 +82,7 @@ static char	*list_join(t_list *list, ssize_t str_len)
 		return (NULL);
 	if (!list->content) // Because l.48; Contradicting l.66-68
 		list = list->next;
+	ind_l = 0;
 	while (list)
 	{
 		ind_b = 0;
@@ -102,17 +102,17 @@ ssize_t	read_full_file(char **file_content, char *path_to_file)
 	ssize_t	file_len;
 
 	*file_content = NULL;
-	fd = access(path_to_file, R_OK);
-	if (fd == 0)
+	/*fd = access(path_to_file, R_OK);
+	if (fd == 0)*/
 		fd = open(path_to_file, O_RDONLY);
 	if (fd < 0)
 	{
-		perror("Could not open fdf map file");
-		return (1);
+		perror("Could not open file");
+		return (-1);
 	}
 	file_len = file_to_lst(&content_lst, fd); // Err = -1
 	*file_content = list_join(content_lst, file_len); // Err = Null
-	ft_lstclear(content_lst, free);
+	ft_lstclear(&content_lst, free);
 	if (*file_content == NULL && file_len != -1)
 		file_len = -1;
 	return (file_len);

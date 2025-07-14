@@ -1,0 +1,19 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   pipex_utils.h                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/14 03:20:44 by crirodr2          #+#    #+#             */
+/*   Updated: 2025/07/14 03:20:44 by crirodr2         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef PIPEX_UTILS_H
+# define PIPEX_UTILS_H
+# include <sys/types.h>
+
+ssize_t	read_full_file(char **file_content, char *path_to_file);
+
+#endif
