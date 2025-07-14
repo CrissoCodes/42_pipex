@@ -1,4 +1,4 @@
-NAME :=	fdf
+NAME :=	pipex
 
 LIBFT_DIR := ./libft
 LIBFT := $(LIBFT_DIR)/libft.a
