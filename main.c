@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/16 19:14:43 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/16 20:39:43 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,16 +70,14 @@ int	main(int argc, char const *argv[])
 		if (cpid == 0)
 		{
 			ft_putendl_fd("Hello! I am a child!", 1); // Remove
-			//execute_command();
-			ft_putendl_fd("Why am I even here?", 2); // Should I leave this as a failsafe?
-			return (1); // Should I leave this as a failsafe?
+			execute_command(argv[2 + tmp]);
 		}
 		else if (tmp == 0)
 		{
 			ft_putendl_fd("Hello! I am the parent on first loop!", 1); // Remove
 			//write_infile_to_pipe();
 		}
-		ft_putendl_fd("Hello! I am the parent watching!", 1); // Remove
+		ft_printf("Hello! I am the parent watching! %i\n", cpid); // Remove
 		tmp++;
 		wait(NULL);
 	}

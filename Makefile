@@ -9,6 +9,7 @@ DEPS :=	$(LIBFT_DIR)/libft.h \
 
 SRCS :=	main.c \
 		parenting_101.c \
+		execute_command.c \
 		read_infile.c
 
 OBJS_DIR :=	./objs
