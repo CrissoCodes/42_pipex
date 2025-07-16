@@ -14,12 +14,13 @@
 #include <unistd.h>
 #include <stdlib.h>
 
+extern char **environ;
 //Enviroment
 void	execute_command(char *cmd)
 {
-	char	*args[] = {"ls", NULL};
+	char	*args[] = {"/usr/bin/ls", NULL};
 	//parse_command()
-	execv(args[0], args);
+	execve(args[0], args, environ);
 	ft_putendl_fd("Why am I even here?", 2); // Should I leave this as a failsafe?
 	exit(1); // Should I leave this as a failsafe?
 }
