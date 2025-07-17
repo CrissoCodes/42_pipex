@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/14 16:49:13 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/14 17:20:07 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/17 23:13:13 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,22 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
+
+int	write_infile_to_pipe(int pipefd[2], char *file_path)
+{
+	char	*infile;
+	ssize_t	tmp;
+
+	close(pipefd[0]);
+	tmp = read_full_file(&infile, file_path);
+	if (tmp < 0)
+		return (1);
+	write(pipefd[1], infile, tmp);
+	close(pipefd[1]);
+	free(infile);
+	return (0);
+}
 
 int	parent_stuff(int argc, const char *argv[])
 {

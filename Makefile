@@ -10,7 +10,8 @@ DEPS :=	$(LIBFT_DIR)/libft.h \
 SRCS :=	main.c \
 		parenting_101.c \
 		execute_command.c \
-		read_infile.c
+		read_infile.c \
+		read_from_pipe.c
 
 OBJS_DIR :=	./objs
 OBJS :=	$(SRCS:%.c=$(OBJS_DIR)/%.o)
@@ -54,7 +55,7 @@ clean:
 
 fclean: clean
 	rm -f $(NAME)
-	rm -f $(BONUS_NAME)
+#	rm -f $(BONUS_NAME)
 
 re: fclean all
 
