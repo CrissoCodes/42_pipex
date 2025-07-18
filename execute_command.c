@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 19:41:25 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/17 23:50:20 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/18 15:27:30 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,12 +14,12 @@
 #include <unistd.h>
 #include <stdlib.h>
 
-extern char **environ;
+extern char	**environ;
 //Enviroment
 
 void	execute_command(char *cmd, int pipefd[2][2])
 {
-	char	*args[] = {"./tests/test_cmd.out", NULL};
+	char	*args[] = {"/usr/bin/cat", NULL}; //{"./tests/test_cmd.out", NULL};
 	int		tmp;
 
 	ft_putendl_fd(cmd, 1); // Remove
