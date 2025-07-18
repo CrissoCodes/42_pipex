@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/18 15:31:14 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/18 18:00:57 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,31 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <sys/wait.h>
+#include <stdlib.h>
 
 static int	put_error(char *str)
 {
 	perror(str);
 	return (1);
+}
+
+static int	check_args(int argc)
+{
+	if (argc < 3) //(argc < 5)
+	{
+		ft_putendl_fd("Not enough arguments. \
+(usage: ./pipex <infile> <cmd1> <cmd2> <outfile>)", 2);
+		exit(1);
+	}
+	return (0);
+}
+
+static void	move_pipe(int pipefd[2][2])
+{
+	close(pipefd[0][0]);
+	close(pipefd[0][1]);
+	pipefd[0][0] = pipefd[1][0];
+	pipefd[0][1] = pipefd[1][1];
 }
 
 int	main(int argc, char const *argv[])
@@ -29,12 +49,7 @@ int	main(int argc, char const *argv[])
 	pid_t	cpid;
 	ssize_t	tmp;
 
-	if (argc < 3) //(argc < 5)
-	{
-		ft_putendl_fd("Not enough arguments. \
-(usage: ./pipex <infile> <cmd1> <cmd2> <outfile>)", 2);
-		return (1);
-	}
+	check_args(argc);
 	if (pipe(pipefd[0]) == -1)
 		return (put_error("Error creating the pipe"));
 	tmp = 0;
@@ -56,14 +71,11 @@ int	main(int argc, char const *argv[])
 			write_infile_to_pipe(pipefd[0], (char *)argv[1]);
 		}
 		//ft_printf("Hello! I am the parent watching! %i\n", cpid); // Remove
-		close(pipefd[0][0]);
-		close(pipefd[0][1]);
-		pipefd[0][0] = pipefd[1][0];
-		pipefd[0][1] = pipefd[1][1];
+		move_pipe(pipefd);
 		tmp++;
 		wait(NULL);
 	}
-	// Write from pipe to outfile
-	read_from_pipe(pipefd[0]); // Remove
+	write_pipe_to_outfile(pipefd[0], (char *)argv[argc - 1]);
+	//read_from_pipe(pipefd[0]); // Remove
 	return (0);
 }

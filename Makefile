@@ -6,6 +6,7 @@ LIBFT := $(LIBFT_DIR)/libft.a
 LIBS := $(LIBFT)
 
 DEPS :=	$(LIBFT_DIR)/libft.h \
+		pipex_utils.h
 
 SRCS :=	main.c \
 		parenting_101.c \
