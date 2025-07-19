@@ -9,6 +9,7 @@ DEPS :=	$(LIBFT_DIR)/libft.h \
 		pipex_utils.h
 
 SRCS :=	main.c \
+		parse_cmds.c \
 		parenting_101.c \
 		execute_command.c \
 		read_infile.c \

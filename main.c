@@ -45,11 +45,13 @@ static void	move_pipe(int pipefd[2][2])
 
 int	main(int argc, char const *argv[])
 {
+	char	***cmd_arr;
 	int		pipefd[2][2];
 	pid_t	cpid;
 	ssize_t	tmp;
 
 	check_args(argc);
+	cmd_arr = parse_cmds(argv, argc);
 	if (pipe(pipefd[0]) == -1)
 		return (put_error("Error creating the pipe"));
 	tmp = 0;
