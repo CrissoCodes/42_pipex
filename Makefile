@@ -13,7 +13,8 @@ SRCS :=	main.c \
 		parenting_101.c \
 		execute_command.c \
 		read_infile.c \
-		read_from_pipe.c
+		read_from_pipe.c \
+		clean_up.c
 
 OBJS_DIR :=	./objs
 OBJS :=	$(SRCS:%.c=$(OBJS_DIR)/%.o)
