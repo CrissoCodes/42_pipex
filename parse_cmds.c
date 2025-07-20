@@ -15,8 +15,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/* UNTESTED */
-
 static char	subprocess_quotes(char *str, char *result)
 {
 	size_t	i;
@@ -119,6 +117,7 @@ char	***parse_cmds(char **argv, int argc)
 			free(cmd_arr);
 			return (NULL);
 		}
+		tmp++;
 	}
 	return (cmd_arr);
 }
