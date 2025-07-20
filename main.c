@@ -52,6 +52,8 @@ int	main(int argc, char const *argv[])
 
 	check_args(argc);
 	cmd_arr = parse_cmds(argv, argc);
+	if (!cmd_arr)
+		return (1);
 	if (pipe(pipefd[0]) == -1)
 		return (put_error("Error creating the pipe"));
 	tmp = 0;

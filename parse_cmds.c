@@ -10,6 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "pipex_utils.h"
 #include "libft.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +39,7 @@ static char	subprocess_quotes(char *str, char *result)
 		i++;
 	}
 	result[i] = '\0';
+	return (quote);
 }
 
 static char	*digest_quotes(char *str)
