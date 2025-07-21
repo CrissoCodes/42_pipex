@@ -64,7 +64,7 @@ static char	*cpy_arg(char *str)
 {
 	char	*result;
 	size_t	i;
-	size_t	j;
+	size_t	j; // I could store both indexes in a single variable
 	char	quote;
 
 	result = ft_calloc(word_len(str) + 1, sizeof(char)); // This reserves space also for the quotes that are cut from the result
@@ -86,7 +86,7 @@ static char	*cpy_arg(char *str)
 			result[j++] = str[i];
 		i++;
 	}
-	result[i] = '\0';
+	//result[i] = '\0'; // This is technically not necessary because ft_calloc
 	return (result);
 }
 
