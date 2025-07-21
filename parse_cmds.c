@@ -15,82 +15,108 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static char	subprocess_quotes(char *str, char *result)
+static ssize_t	word_len(char *str)
 {
+	ssize_t	len;
+	char	quote;
+
+	quote = 0;
+	len = 0;
+	while ((quote || str[len] != ' ') && str[len] != '\0')
+	{
+		if (!quote && (str[len] == '\"' || str[len] == '\''))
+			quote = str[len];
+		else if (quote && str[len] == quote)
+			quote = 0;
+		len++;
+	}
+	if (quote)
+	{
+		ft_putendl_fd("Error: unmatched '\"' or '\''", 2);
+		return (-1);
+	}
+	return (len);
+}
+
+static ssize_t	count_args(char *args_str)
+{
+	ssize_t	count;
+	ssize_t	wlen;
+
+	count = 0;
+	while (*args_str != '\0')
+	{
+		if (*args_str != ' ')
+		{
+			count++;
+			wlen = word_len(args_str);
+			if (wlen == -1)
+				return (-1);
+			args_str += wlen;
+		}
+		else
+			args_str++;
+	}
+	return (count);
+}
+
+static char	*cpy_arg(char *str)
+{
+	char	*result;
 	size_t	i;
 	size_t	j;
 	char	quote;
 
-	i = 0;
-	j = 0;
-	quote = 0;
-	while (str[i] != '\0')
-	{
-		if (!quote && (str[i] == '\"' || str[i] == '\''))
-			quote = str[i];
-		else if (quote && str[i] == quote)
-			quote = 0;
-		else if (quote && str[i] == ' ')
-			result[j++] = quote;
-		else
-			result[j++] = str[i];
-		i++;
-	}
-	result[i] = '\0';
-	return (quote);
-}
-
-static char	*digest_quotes(char *str)
-{
-	char	*result;
-	char	quote;
-
-	result = ft_calloc(ft_strlen(str) + 1, sizeof(char));
+	result = ft_calloc(word_len(str) + 1, sizeof(char)); // This reserves space also for the quotes that are cut from the result
 	if (!result)
 	{
 		perror("Error allocating memory");
 		return (NULL);
 	}
-	quote = subprocess_quotes(str, result);
-	if (quote)
+	i = 0;
+	j = 0;
+	quote = 0;
+	while ((quote || str[i] != ' ') && str[i] != '\0')
 	{
-		free(result);
-		ft_putendl_fd("Error: unmatched '\"' or '\''", 2);
-		return (NULL);
+		if (!quote && (str[i] == '\"' || str[i] == '\''))
+			quote = str[i];
+		else if (quote && str[i] == quote)
+			quote = 0;
+		else
+			result[j++] = str[i];
+		i++;
 	}
+	result[i] = '\0';
 	return (result);
-}
-
-static void	tr_back_to_spaces(unsigned int index, char *position)
-{
-	index = 0;
-	if (*position == '\"' || *position == '\'') // This should only occurr with the correct quotes :/
-		*position = ' ';
 }
 
 static char	**split_args(char *args_str)
 {
-	char	*digest;
-	char	**args_arr;
+	char	**arr;
+	ssize_t	arg_count;
 	size_t	ind;
 
-	digest = digest_quotes(args_str);
-	if (!digest)
+	arg_count = count_args(args_str);
+	if (arg_count == -1)
 		return (NULL);
-	args_arr = ft_split(digest, ' ');
-	free(digest);
-	if (!args_arr)
-	{
-		perror("Error allocating memory");
+	arr = (char **)ft_calloc(arg_count + 1, sizeof(char *)); // ft_calloc sets mem to NULL
+	if (!arr)
 		return (NULL);
-	}
 	ind = 0;
-	while (args_arr[ind])
+	while (ind < arg_count)
 	{
-		ft_striteri(args_arr[ind], tr_back_to_spaces);
+		while (*args_str == ' ')
+			args_str++;
+		arr[ind] = cpy_arg(args_str);
+		if (arr[ind] == NULL)
+		{
+			free_arr(&arr);
+			return (NULL);
+		}
+		args_str += word_len(args_str);
 		ind++;
 	}
-	return (args_arr);
+	return (arr);
 }
 
 char	***parse_cmds(char **argv, int argc)
