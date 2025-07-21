@@ -26,7 +26,7 @@ static char	subprocess_quotes(char *str, char *result)
 	quote = 0;
 	while (str[i] != '\0')
 	{
-		if (!quote && (str[i] == '"' || str[i] == '\''))
+		if (!quote && (str[i] == '\"' || str[i] == '\''))
 			quote = str[i];
 		else if (quote && str[i] == quote)
 			quote = 0;
@@ -55,7 +55,7 @@ static char	*digest_quotes(char *str)
 	if (quote)
 	{
 		free(result);
-		ft_putendl_fd("Error: unmatched '\"' or '''", 2);
+		ft_putendl_fd("Error: unmatched '\"' or '\''", 2);
 		return (NULL);
 	}
 	return (result);
@@ -64,7 +64,7 @@ static char	*digest_quotes(char *str)
 static void	tr_back_to_spaces(unsigned int index, char *position)
 {
 	index = 0;
-	if (*position == '"' || *position == '\'')
+	if (*position == '\"' || *position == '\'') // This should only occurr with the correct quotes :/
 		*position = ' ';
 }
 
