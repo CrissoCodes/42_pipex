@@ -13,7 +13,6 @@ SRCS :=	main.c \
 		parent_utils.c \
 		execute_command.c \
 		read_infile.c \
-		read_from_pipe.c \
 		clean_up.c
 
 OBJS_DIR :=	./objs
