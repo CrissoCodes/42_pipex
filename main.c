@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/18 18:00:57 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:25:32 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ static void	move_pipe(int pipefd[2][2])
 int	main(int argc, char const *argv[])
 {
 	char	***cmd_arr;
-	int		pipefd[2][2];
+	int		pipefd[3][2];
 	pid_t	cpid;
 	ssize_t	tmp;
 
@@ -54,7 +54,7 @@ int	main(int argc, char const *argv[])
 	cmd_arr = parse_cmds((char **)argv, argc);
 	if (!cmd_arr)
 		return (1);
-	if (pipe(pipefd[0]) == -1)
+	if (pipe(pipefd[0]) == -1 || pipe(pipefd[2]) == -1)
 		return (put_error("Error creating the pipe"));
 	tmp = 0;
 	while (tmp < argc - 3)

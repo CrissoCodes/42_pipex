@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 19:41:25 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/18 20:49:50 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:32:10 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,15 +54,17 @@ static char	*path_join(char *root, char *branch)
 	return (path);
 }
 
-static void	close_pipe(int pipefd[2][2])
+static void	close_pipe(int pipefd[3][2])
 {
 	close(pipefd[0][0]);
 	close(pipefd[0][1]);
 	close(pipefd[1][0]);
 	close(pipefd[1][1]);
+	close(pipefd[2][0]);
+	//close(pipefd[2][1]);
 }
 
-int	execute_command(char **cmd_args, int pipefd[2][2])
+int	execute_command(char **cmd_args, int pipefd[3][2])
 {
 	char	**path;
 	char	*cmd;
@@ -99,6 +101,8 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 	}
 	if (cmd)
 		execve(cmd, cmd_args, environ);
+	else
+		ft_putendl_fd("No cmd", 2); // Remove
 	perror("Error executing the command"); // Remove
 	free(cmd);
 	free_arr(&path);
