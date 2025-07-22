@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/22 17:25:32 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/22 20:23:50 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,12 +35,21 @@ static int	check_args(int argc)
 	return (0);
 }
 
-static void	move_pipe(int pipefd[2][2])
+static char	move_pipe(int pipefd[3][2])
 {
+	char	bit_exit;
+
 	close(pipefd[0][0]);
 	close(pipefd[0][1]);
 	pipefd[0][0] = pipefd[1][0];
 	pipefd[0][1] = pipefd[1][1];
+	close(pipefd[2][1]);
+	if (read(pipefd[2][0], &bit_exit, 1) == 0)
+		bit_exit = 0;
+	ft_putnbr_fd((int)bit_exit, 2); // Remove
+	ft_putchar_fd('\n', 2); // Remove
+	close(pipefd[2][0]);
+	return (bit_exit);
 }
 
 int	main(int argc, char const *argv[])
@@ -49,17 +58,18 @@ int	main(int argc, char const *argv[])
 	int		pipefd[3][2];
 	pid_t	cpid;
 	ssize_t	tmp;
+	char	exit_code;
 
 	check_args(argc);
 	cmd_arr = parse_cmds((char **)argv, argc);
 	if (!cmd_arr)
 		return (1);
-	if (pipe(pipefd[0]) == -1 || pipe(pipefd[2]) == -1)
+	if (pipe(pipefd[0]) == -1)
 		return (put_error("Error creating the pipe"));
 	tmp = 0;
 	while (tmp < argc - 3)
 	{
-		if (pipe(pipefd[1]) == -1)
+		if (pipe(pipefd[1]) == -1 || pipe(pipefd[2]) == -1)
 			return (put_error("Error creating the pipe"));
 		cpid = fork();
 		if (cpid == -1)
@@ -77,12 +87,12 @@ int	main(int argc, char const *argv[])
 			write_infile_to_pipe(pipefd[0], (char *)argv[1]);
 		}
 		//ft_printf("Hello! I am the parent watching! %i\n", cpid); // Remove
-		move_pipe(pipefd);
+		exit_code = move_pipe(pipefd);
 		tmp++;
 		wait(NULL);
 	}
 	//ft_putendl_fd((char *)argv[argc - 1], 1); // Remove
 	write_pipe_to_outfile(pipefd[0], (char *)argv[argc - 1]);
 	free_arr_arr(&cmd_arr);
-	return (0);
+	return (exit_code);
 }
