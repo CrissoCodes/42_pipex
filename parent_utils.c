@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/14 16:49:13 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/22 17:12:56 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/22 18:47:00 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,28 +32,17 @@ int	write_infile_to_pipe(int pipefd[2], char *file_path)
 	free(infile);
 	return (0);
 }
-int	write_pipe_to_outfile(int pipefd[2], char *file_path)
+
+static int	copy_to_fd(int fd_out, int fd_in)
 {
 	const size_t	buff_size = 1024;
 	char			*buff;
-	int				fd_out;
 	ssize_t			tmp;
 
-	close(pipefd[1]);
-	fd_out = open(file_path, (O_CREAT | O_WRONLY | O_TRUNC),
-		(S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH)); // O_WRONLY or O_RDWR for correct permissions?
-	if (fd_out < 0)
-	{
-		perror("Outfile can't be opened");
-		return (1);
-	}
 	buff = ft_calloc(buff_size, sizeof(char));
 	if (!buff)
-	{
-		perror("Error allocating memory");
-		return (1);
-	}
-	tmp = read(pipefd[0], buff, buff_size);
+		return (perror("Error allocating memory"), 1);
+	tmp = read(fd_in, buff, buff_size);
 	while (tmp > 0)
 	{
 		if (write(fd_out, buff, tmp) != tmp)
@@ -62,9 +51,23 @@ int	write_pipe_to_outfile(int pipefd[2], char *file_path)
 			free(buff);
 			return (1);
 		}
-		tmp = read(pipefd[0], buff, buff_size);
+		tmp = read(fd_in, buff, buff_size);
 	}
-	close(pipefd[0]);
 	free(buff);
 	return (0);
+}
+
+int	write_pipe_to_outfile(int pipefd[2], char *file_path)
+{
+	int	fd_out;
+	int	err;
+
+	close(pipefd[1]);
+	fd_out = open(file_path, (O_CREAT | O_WRONLY | O_TRUNC),
+			(S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH));
+	if (fd_out < 0)
+		return (perror("Outfile can't be opened"), 1);
+	err = copy_to_fd(fd_out, pipefd[0]);
+	close(pipefd[0]);
+	return (err);
 }

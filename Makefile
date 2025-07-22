@@ -10,7 +10,7 @@ DEPS :=	$(LIBFT_DIR)/libft.h \
 
 SRCS :=	main.c \
 		parse_cmds.c \
-		parenting_101.c \
+		parent_utils.c \
 		execute_command.c \
 		read_infile.c \
 		read_from_pipe.c \
