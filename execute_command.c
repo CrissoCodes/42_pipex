@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 19:41:25 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/22 23:05:15 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 00:07:01 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,6 @@ static char	**get_path(void)
 		ind++;
 	if (!environ || !environ[ind])
 		return (NULL);
-	//ft_putendl_fd(environ[ind], 2); // Remove
 	path = ft_split((environ[ind] + 5), ':');
 	return (path);
 }
@@ -48,9 +47,6 @@ static char	*path_join(char *root, char *branch)
 	ft_strlcpy(path, root, len_root + 1);
 	path[len_root] = '/';
 	ft_strlcat(path, branch, len_branch + len_root + 2);
-	//ft_putendl_fd(root, 2); // Remove
-	//ft_putendl_fd(branch, 2); // Remove
-	//ft_putendl_fd(path, 2); // Remove
 	return (path);
 }
 
@@ -68,7 +64,6 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 	char	*cmd;
 	size_t	tmp;
 
-	//ft_putendl_fd(cmd_args[0], 1); // Remove
 	if (dup2(pipefd[1][1], STDOUT_FILENO) == -1
 		|| dup2(pipefd[0][0], STDIN_FILENO) == -1)
 	{
@@ -77,7 +72,8 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 		return (1);
 	}
 	close_pipe(pipefd);
-	// Cannot parse command here. I would need to free after exec :/ <-- THIS IS A FUCKING LIE
+	if (!cmd_args[0])
+		return (ft_putendl_fd("Error: empty command", 2), 1);
 	path = NULL;
 	cmd = NULL;
 	if (cmd_args[0][0] == '/' || cmd_args[0][0] == '.')
@@ -89,7 +85,6 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 		while (path && path[tmp])
 		{
 			cmd = path_join(path[tmp], cmd_args[0]);
-			//ft_putendl_fd(cmd, 2); // Remove
 			if (!access(cmd, X_OK))
 				break ;
 			free(cmd);
@@ -98,10 +93,15 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 		}
 	}
 	if (cmd)
+	{
 		execve(cmd, cmd_args, environ);
+		perror("Error executing the command");
+	}
 	else
-		ft_putendl_fd("No cmd", 2); // Remove
-	perror("Error executing the command"); // Remove
+	{
+		ft_putstr_fd("Error: command not found: ", 2);
+		ft_putendl_fd(cmd_args[0], 2);
+	}
 	free(cmd);
 	free_arr(&path);
 	return (127);
