@@ -10,6 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "pipex_utils.h"
 #include "libft.h"
 #include <unistd.h>
 #include <stdlib.h>
@@ -18,10 +19,40 @@
 extern char	**environ;
 //Enviroment
 
-/*static char	**get_path()
+static char	**get_path(void)
 {
+	char	**path;
+	size_t	ind;
 
-}*/
+	ind = 0;
+	while (environ && environ[ind] && ft_strncmp(environ[ind], "PATH=", 5))
+		ind++;
+	if (!environ || !environ[ind])
+		return (NULL);
+	//ft_putendl_fd(environ[ind], 2); // Remove
+	path = ft_split((environ[ind] + 5), ':');
+	return (path);
+}
+
+static char	*path_join(char *root, char *branch)
+{
+	char	*path;
+	size_t	len_root;
+	size_t	len_branch;
+
+	len_root = ft_strlen(root);
+	len_branch = ft_strlen(branch);
+	path = ft_calloc(len_root + len_branch + 2, sizeof(char));
+	if (!path)
+		return (perror("Error allocating memory"), NULL);
+	ft_strlcpy(path, root, len_root + 1);
+	path[len_root] = '/';
+	ft_strlcat(path, branch, len_branch + len_root + 2);
+	//ft_putendl_fd(root, 2); // Remove
+	//ft_putendl_fd(branch, 2); // Remove
+	//ft_putendl_fd(path, 2); // Remove
+	return (path);
+}
 
 static void	close_pipe(int pipefd[2][2])
 {
@@ -33,23 +64,43 @@ static void	close_pipe(int pipefd[2][2])
 
 int	execute_command(char **cmd_args, int pipefd[2][2])
 {
-	char	*args[] = {"/usr/bin/ca", "-E", NULL}; //{"./tests/test_cmd.out", NULL};
-	int		tmp;
+	char	**path;
+	char	*cmd;
+	size_t	tmp;
 
-	ft_putendl_fd(cmd_args[0], 1); // Remove
+	//ft_putendl_fd(cmd_args[0], 1); // Remove
 	if (dup2(pipefd[1][1], STDOUT_FILENO) == -1
 		|| dup2(pipefd[0][0], STDIN_FILENO) == -1)
 	{
 		perror("Error bridging stdin/out to the pipe");
 		close_pipe(pipefd);
-		exit(1);
+		return (1);
 	}
-	//ft_putendl_fd(cmd, 2); // Remove;
-	//ft_putendl_fd("coso1", 1); // Remove
-	//ft_putendl_fd("coso2", 2); // Remove
 	close_pipe(pipefd);
-	// Cannot parse command here. I would need to free after exec :/
-	execve(args[0], args, environ);
+	// Cannot parse command here. I would need to free after exec :/ <-- THIS IS A FUCKING LIE
+	path = NULL;
+	cmd = NULL;
+	if (cmd_args[0][0] == '/' || cmd_args[0][0] == '.')
+		cmd = cmd_args[0];
+	else
+	{
+		path = get_path();
+		tmp = 0;
+		while (path && path[tmp])
+		{
+			cmd = path_join(path[tmp], cmd_args[0]);
+			//ft_putendl_fd(cmd, 2); // Remove
+			if (!access(cmd, X_OK))
+				break ;
+			free(cmd);
+			cmd = NULL;
+			tmp++;
+		}
+	}
+	if (cmd)
+		execve(cmd, cmd_args, environ);
 	perror("Error executing the command"); // Remove
+	free(cmd);
+	free_arr(&path);
 	return (1);
 }
