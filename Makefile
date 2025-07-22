@@ -18,13 +18,8 @@ SRCS :=	main.c \
 OBJS_DIR :=	./objs
 OBJS :=	$(SRCS:%.c=$(OBJS_DIR)/%.o)
 
-# BONUS_NAME :=
-# BONUS_DEPS :=
-# BONUS_SRCS :=
-# BONUS_OBJS :=	$(BONUS_SRCS:%.c=$(OBJS_DIR)/%.o)
-
 CC = cc
-CWARN = #-Wall -Wextra -Werror
+CWARN = -Wall -Wextra -Werror
 CINCLUDES = -I. -I$(LIBFT_DIR)
 CFLAGS = $(CWARN) $(CINCLUDES)
 CLIBS = -L$(LIBFT_DIR) -lft
@@ -34,8 +29,7 @@ all: $(NAME)
 $(NAME): $(OBJS) $(DEPS) $(LIBFT)
 	$(CC) $(CFLAGS) $(OBJS) $(CLIBS) -o $(NAME)
 
-# bonus: $(BONUS_OBJS) $(BONUS_DEPS) $(LIBFT)
-# 	$(CC) $(CFLAGS) $(BONUS_OBJS) $(CLIBS) -o $(BONUS_NAME)
+bonus: all
 
 $(OBJS) $(filter %_bonus.o,$(BONUS_OBJS)): $(OBJS_DIR)/%.o: %.c $(DEPS) | $(OBJS_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -51,14 +45,12 @@ libft: $(LIBFT)
 
 clean:
 	rm -f $(OBJS)
-#	rm -f $(BONUS_OBJS)
 	rm -df $(OBJS_DIR)
 	$(MAKE) -C $(LIBFT_DIR) fclean
 
 fclean: clean
 	rm -f $(NAME)
-#	rm -f $(BONUS_NAME)
 
 re: fclean all
 
-.PHONY: all clean fclean re libft #bonus
+.PHONY: all clean fclean re libft bonus

@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 19:41:25 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 00:07:01 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 00:27:24 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,14 @@
 
 //Enviroment
 extern char	**environ;
+
+static void	close_pipe(int pipefd[2][2])
+{
+	close(pipefd[0][0]);
+	close(pipefd[0][1]);
+	close(pipefd[1][0]);
+	close(pipefd[1][1]);
+}
 
 static char	**get_path(void)
 {
@@ -50,19 +58,33 @@ static char	*path_join(char *root, char *branch)
 	return (path);
 }
 
-static void	close_pipe(int pipefd[2][2])
+static char	*find_cmd_path(char *cmd_name)
 {
-	close(pipefd[0][0]);
-	close(pipefd[0][1]);
-	close(pipefd[1][0]);
-	close(pipefd[1][1]);
+	char	**path;
+	char	*cmd_path;
+	size_t	tmp;
+
+	if (cmd_name[0] == '/' || cmd_name[0] == '.')
+		return (cmd_name);
+	cmd_path = NULL;
+	path = get_path();
+	tmp = 0;
+	while (path && path[tmp])
+	{
+		cmd_path = path_join(path[tmp], cmd_name);
+		if (!access(cmd_path, X_OK))
+			break ;
+		free(cmd_path);
+		cmd_path = NULL;
+		tmp++;
+	}
+	free_arr(&path);
+	return (cmd_path);
 }
 
 int	execute_command(char **cmd_args, int pipefd[2][2])
 {
-	char	**path;
 	char	*cmd;
-	size_t	tmp;
 
 	if (dup2(pipefd[1][1], STDOUT_FILENO) == -1
 		|| dup2(pipefd[0][0], STDIN_FILENO) == -1)
@@ -74,24 +96,7 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 	close_pipe(pipefd);
 	if (!cmd_args[0])
 		return (ft_putendl_fd("Error: empty command", 2), 1);
-	path = NULL;
-	cmd = NULL;
-	if (cmd_args[0][0] == '/' || cmd_args[0][0] == '.')
-		cmd = cmd_args[0];
-	else
-	{
-		path = get_path();
-		tmp = 0;
-		while (path && path[tmp])
-		{
-			cmd = path_join(path[tmp], cmd_args[0]);
-			if (!access(cmd, X_OK))
-				break ;
-			free(cmd);
-			cmd = NULL;
-			tmp++;
-		}
-	}
+	cmd = find_cmd_path(cmd_args[0]);
 	if (cmd)
 	{
 		execve(cmd, cmd_args, environ);
@@ -103,6 +108,5 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 		ft_putendl_fd(cmd_args[0], 2);
 	}
 	free(cmd);
-	free_arr(&path);
 	return (127);
 }

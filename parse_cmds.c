@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/19 15:14:10 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/19 15:14:10 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 01:07:58 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,15 +64,12 @@ static char	*cpy_arg(char *str)
 {
 	char	*result;
 	size_t	i;
-	size_t	j; // I could store both indexes in a single variable
+	size_t	j;
 	char	quote;
 
-	result = ft_calloc(word_len(str) + 1, sizeof(char)); // This reserves space also for the quotes that are cut from the result
+	result = ft_calloc(word_len(str) + 1, sizeof(char));
 	if (!result)
-	{
-		perror("Error allocating memory"); // I could make this shorter reporting the error during the return with the comma operator
-		return (NULL);
-	}
+		return (perror("Error allocating memory"), NULL);
 	i = 0;
 	j = 0;
 	quote = 0;
@@ -86,7 +83,6 @@ static char	*cpy_arg(char *str)
 			result[j++] = str[i];
 		i++;
 	}
-	//result[i] = '\0'; // This is technically not necessary because ft_calloc
 	return (result);
 }
 
@@ -94,12 +90,12 @@ static char	**split_args(char *args_str)
 {
 	char	**arr;
 	ssize_t	arg_count;
-	size_t	ind;
+	ssize_t	ind;
 
 	arg_count = count_args(args_str);
 	if (arg_count == -1)
 		return (NULL);
-	arr = (char **)ft_calloc(arg_count + 1, sizeof(char *)); // ft_calloc sets mem to NULL
+	arr = (char **)ft_calloc(arg_count + 1, sizeof(char *));
 	if (!arr)
 		return (NULL);
 	ind = 0;
@@ -109,10 +105,7 @@ static char	**split_args(char *args_str)
 			args_str++;
 		arr[ind] = cpy_arg(args_str);
 		if (arr[ind] == NULL)
-		{
-			free_arr(&arr);
-			return (NULL);
-		}
+			return (free_arr(&arr), NULL);
 		args_str += word_len(args_str);
 		ind++;
 	}
@@ -122,7 +115,7 @@ static char	**split_args(char *args_str)
 char	***parse_cmds(char **argv, int argc)
 {
 	char	***cmd_arr;
-	size_t	tmp;
+	int		tmp;
 
 	cmd_arr = ft_calloc(argc, sizeof(char **));
 	if (!cmd_arr)
