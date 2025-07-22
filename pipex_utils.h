@@ -19,8 +19,9 @@ char	***parse_cmds(char **argv, int argc);
 int		write_infile_to_pipe(int pipefd[2], char *file_path);
 int		write_pipe_to_outfile(int pipefd[2], char *file_path);
 ssize_t	read_full_file(char **file_content, char *path_to_file);
-void	execute_command(char *cmd, int pipefd[2][2]);
+void	execute_command(char **cmd_args, int pipefd[2][2]);
 int		read_from_pipe(int pipefd[2]);
 void	free_arr(char	***arr);
+void	free_arr_arr(char	****arr);
 
 #endif

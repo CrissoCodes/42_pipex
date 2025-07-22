@@ -70,7 +70,7 @@ static char	*cpy_arg(char *str)
 	result = ft_calloc(word_len(str) + 1, sizeof(char)); // This reserves space also for the quotes that are cut from the result
 	if (!result)
 	{
-		perror("Error allocating memory");
+		perror("Error allocating memory"); // I could make this shorter reporting the error during the return with the comma operator
 		return (NULL);
 	}
 	i = 0;
@@ -137,10 +137,7 @@ char	***parse_cmds(char **argv, int argc)
 		cmd_arr[tmp] = split_args(argv[tmp + 1]);
 		if (!cmd_arr[tmp])
 		{
-			tmp = 0;
-			while (cmd_arr[tmp])
-				free_arr(&(cmd_arr[tmp++]));
-			free(cmd_arr);
+			free_arr_arr(&cmd_arr);
 			return (NULL);
 		}
 		tmp++;
