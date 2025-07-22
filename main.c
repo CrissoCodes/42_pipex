@@ -18,7 +18,7 @@
 #include <sys/wait.h>
 #include <stdlib.h>
 
-static int	put_error(char *str)
+static int	put_error(char *str) // This can be replaced with the comma operator on return
 {
 	perror(str);
 	return (1);
@@ -68,11 +68,13 @@ int	main(int argc, char const *argv[])
 		{
 			ft_putendl_fd("Hello! I am a child!", 1); // Remove
 			execute_command(cmd_arr[tmp + 1], pipefd);
+			free_arr_arr(&cmd_arr);
+			return (1);
 		}
 		else if (tmp == 0)
 		{
 			ft_putendl_fd("Hello! I am the parent on first loop!", 1); // Remove
-			write_infile_to_pipe(pipefd[0], *(cmd_arr[0]));
+			write_infile_to_pipe(pipefd[0], (char *)argv[1]);
 		}
 		//ft_printf("Hello! I am the parent watching! %i\n", cpid); // Remove
 		move_pipe(pipefd);
@@ -80,7 +82,7 @@ int	main(int argc, char const *argv[])
 		wait(NULL);
 	}
 	ft_putendl_fd(cmd_arr[argc - 2][0], 1); // Remove
-	write_pipe_to_outfile(pipefd[0], *(cmd_arr[argc - 2]));
+	write_pipe_to_outfile(pipefd[0], (char *)argv[argc - 1]);
 	free_arr_arr(&cmd_arr);
 	return (0);
 }

@@ -18,6 +18,11 @@
 extern char	**environ;
 //Enviroment
 
+/*static char	**get_path()
+{
+
+}*/
+
 static void	close_pipe(int pipefd[2][2])
 {
 	close(pipefd[0][0]);
@@ -26,9 +31,9 @@ static void	close_pipe(int pipefd[2][2])
 	close(pipefd[1][1]);
 }
 
-void	execute_command(char **cmd_args, int pipefd[2][2])
+int	execute_command(char **cmd_args, int pipefd[2][2])
 {
-	char	*args[] = {"/usr/bin/cat", "-E", NULL}; //{"./tests/test_cmd.out", NULL};
+	char	*args[] = {"/usr/bin/ca", "-E", NULL}; //{"./tests/test_cmd.out", NULL};
 	int		tmp;
 
 	ft_putendl_fd(cmd_args[0], 1); // Remove
@@ -46,5 +51,5 @@ void	execute_command(char **cmd_args, int pipefd[2][2])
 	// Cannot parse command here. I would need to free after exec :/
 	execve(args[0], args, environ);
 	perror("Error executing the command"); // Remove
-	exit(1);
+	return (1);
 }
