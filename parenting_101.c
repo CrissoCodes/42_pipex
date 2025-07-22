@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/14 16:49:13 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/18 18:35:22 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:12:56 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 
 int	write_infile_to_pipe(int pipefd[2], char *file_path)
 {
@@ -39,7 +40,8 @@ int	write_pipe_to_outfile(int pipefd[2], char *file_path)
 	ssize_t			tmp;
 
 	close(pipefd[1]);
-	fd_out = open(file_path, O_CREAT|O_WRONLY|O_TRUNC); // O_WRONLY or O_RDWR for correct permissions?
+	fd_out = open(file_path, (O_CREAT | O_WRONLY | O_TRUNC),
+		(S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH)); // O_WRONLY or O_RDWR for correct permissions?
 	if (fd_out < 0)
 	{
 		perror("Outfile can't be opened");
@@ -66,32 +68,3 @@ int	write_pipe_to_outfile(int pipefd[2], char *file_path)
 	free(buff);
 	return (0);
 }
-
-/*int	parent_stuff(int argc, const char *argv[])
-{
-	char	*infile;
-	int		fd_out;
-	ssize_t	tmp;
-
-	tmp = read_full_file(&infile, (char *)argv[1]);
-	if (tmp < 0)
-	{
-		close(fd_out);
-		return (1);
-	}
-	//ft_printf("[%s]\n", infile); // Remove
-//	tmp = access((char *)argv[argc - 1], W_OK);
-//	if (tmp == 0)
-//		ft_putendl_fd("File can be accessed", 1);
-//	else
-//		perror("File can't be accessed");
-	fd_out = open((char *)argv[argc - 1], O_RDWR | O_CREAT);
-	if (fd_out < 0)
-	{
-		perror("Outfile can't be opened");
-		return (1);
-	}
-	write(fd_out, infile, tmp);
-	close(fd_out);
-	return (0);
-}*/
