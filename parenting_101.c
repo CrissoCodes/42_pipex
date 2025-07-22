@@ -39,7 +39,7 @@ int	write_pipe_to_outfile(int pipefd[2], char *file_path)
 	ssize_t			tmp;
 
 	close(pipefd[1]);
-	fd_out = open(file_path, O_RDWR | O_CREAT);
+	fd_out = open(file_path, O_CREAT|O_WRONLY|O_TRUNC); // O_WRONLY or O_RDWR for correct permissions?
 	if (fd_out < 0)
 	{
 		perror("Outfile can't be opened");

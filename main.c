@@ -51,7 +51,7 @@ int	main(int argc, char const *argv[])
 	ssize_t	tmp;
 
 	check_args(argc);
-	cmd_arr = parse_cmds(argv, argc);
+	cmd_arr = parse_cmds((char **)argv, argc);
 	if (!cmd_arr)
 		return (1);
 	if (pipe(pipefd[0]) == -1)
@@ -67,19 +67,20 @@ int	main(int argc, char const *argv[])
 		if (cpid == 0)
 		{
 			ft_putendl_fd("Hello! I am a child!", 1); // Remove
-			execute_command((char *)argv[2 + tmp], pipefd);
+			execute_command(cmd_arr[tmp + 1], pipefd);
 		}
 		else if (tmp == 0)
 		{
 			ft_putendl_fd("Hello! I am the parent on first loop!", 1); // Remove
-			write_infile_to_pipe(pipefd[0], (char *)argv[1]);
+			write_infile_to_pipe(pipefd[0], *(cmd_arr[0]));
 		}
 		//ft_printf("Hello! I am the parent watching! %i\n", cpid); // Remove
 		move_pipe(pipefd);
 		tmp++;
 		wait(NULL);
 	}
-	write_pipe_to_outfile(pipefd[0], (char *)argv[argc - 1]);
-	//read_from_pipe(pipefd[0]); // Remove
+	ft_putendl_fd(cmd_arr[argc - 2][0], 1); // Remove
+	write_pipe_to_outfile(pipefd[0], *(cmd_arr[argc - 2]));
+	free_arr_arr(&cmd_arr);
 	return (0);
 }

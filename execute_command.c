@@ -26,12 +26,12 @@ static void	close_pipe(int pipefd[2][2])
 	close(pipefd[1][1]);
 }
 
-void	execute_command(char *cmd, int pipefd[2][2])
+void	execute_command(char **cmd_args, int pipefd[2][2])
 {
-	char	*args[] = {"/usr/bin/grep", "-e", "lineas", NULL}; //{"./tests/test_cmd.out", NULL};
+	char	*args[] = {"/usr/bin/cat", "-E", NULL}; //{"./tests/test_cmd.out", NULL};
 	int		tmp;
 
-	ft_putendl_fd(cmd, 1); // Remove
+	ft_putendl_fd(cmd_args[0], 1); // Remove
 	if (dup2(pipefd[1][1], STDOUT_FILENO) == -1
 		|| dup2(pipefd[0][0], STDIN_FILENO) == -1)
 	{
