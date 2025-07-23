@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 19:41:25 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 00:27:24 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:56:22 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,15 +16,18 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-//Enviroment
 extern char	**environ;
 
 static void	close_pipe(int pipefd[2][2])
 {
-	close(pipefd[0][0]);
-	close(pipefd[0][1]);
-	close(pipefd[1][0]);
-	close(pipefd[1][1]);
+	if (pipefd[0][0] != -1)
+		close(pipefd[0][0]);
+	if (pipefd[0][1] != -1)
+		close(pipefd[0][1]);
+	if (pipefd[1][0] != -1)
+		close(pipefd[1][0]);
+	if (pipefd[1][1] != -1)
+		close(pipefd[1][1]);
 }
 
 static char	**get_path(void)
