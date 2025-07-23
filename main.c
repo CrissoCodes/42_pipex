@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 01:06:22 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 04:22:16 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@ static char	***get_args(int argc, char const **argv)
 	cmd_arr = parse_cmds((char **)argv, argc);
 	if (!cmd_arr)
 		exit(1);
-	return (0);
+	return (cmd_arr);
 }
 
 static pid_t	spawn_child(int pipefd[2][2], char ****arr_to_free)

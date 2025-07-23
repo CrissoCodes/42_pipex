@@ -85,8 +85,8 @@ static char	*list_join(t_list *list, ssize_t str_len)
 	while (list)
 	{
 		ind_b = 0;
-		while (list->content && (list->next && ind_b < READ_SIZE)
-			|| (ind_b < (str_len % READ_SIZE)))
+		while (list->content && ((list->next && ind_b < READ_SIZE)
+			|| (ind_b < ((size_t)str_len % READ_SIZE))))
 			full_str[ind_l++] = ((char *)(list->content))[ind_b++];
 		list = list->next;
 	}
