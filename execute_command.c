@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 19:41:25 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 16:48:09 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 00:27:24 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,14 @@
 
 //Enviroment
 extern char	**environ;
+
+static void	close_pipe(int pipefd[2][2])
+{
+	close(pipefd[0][0]);
+	close(pipefd[0][1]);
+	close(pipefd[1][0]);
+	close(pipefd[1][1]);
+}
 
 static char	**get_path(void)
 {
@@ -78,7 +86,6 @@ int	execute_command(char **cmd_args, int pipefd[2][2])
 {
 	char	*cmd;
 
-	//ft_putnbr_fd(pipefd[1][1], 2); // Remove
 	if (dup2(pipefd[1][1], STDOUT_FILENO) == -1
 		|| dup2(pipefd[0][0], STDIN_FILENO) == -1)
 	{

@@ -6,11 +6,10 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/14 16:49:13 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 16:37:52 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:52:54 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-/*
 #include "pipex_utils.h"
 #include "libft.h"
 #include <unistd.h>
@@ -18,6 +17,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+
+int	write_infile_to_pipe(int pipefd[2], char *file_path)
+{
+	char	*infile;
+	ssize_t	tmp;
+
+	close(pipefd[0]);
+	tmp = read_full_file(&infile, file_path);
+	if (tmp < 0)
+		return (1);
+	write(pipefd[1], infile, tmp);
+	close(pipefd[1]);
+	free(infile);
+	return (0);
+}
 
 static int	copy_to_fd(int fd_out, int fd_in)
 {
@@ -57,4 +71,3 @@ int	write_pipe_to_outfile(int pipefd[2], char *file_path)
 	close(pipefd[0]);
 	return (err);
 }
-*/
