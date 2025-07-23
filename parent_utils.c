@@ -1,15 +1,16 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   parenting_101.c                                    :+:      :+:    :+:   */
+/*   parent_utils.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/14 16:49:13 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/22 18:47:00 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:37:52 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+/*
 #include "pipex_utils.h"
 #include "libft.h"
 #include <unistd.h>
@@ -56,3 +57,4 @@ int	write_pipe_to_outfile(int pipefd[2], char *file_path)
 	close(pipefd[0]);
 	return (err);
 }
+*/

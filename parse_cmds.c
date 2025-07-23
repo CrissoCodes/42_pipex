@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/19 15:14:10 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 01:07:58 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:49:42 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 #include "libft.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/types.h>
 
 static ssize_t	word_len(char *str)
 {
