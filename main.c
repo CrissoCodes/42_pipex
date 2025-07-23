@@ -6,7 +6,7 @@
 /*   By: crirodr2 <crirodr2@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/09 18:17:09 by crirodr2          #+#    #+#             */
-/*   Updated: 2025/07/23 04:22:16 by crirodr2         ###   ########.fr       */
+/*   Updated: 2025/07/23 13:53:35 by crirodr2         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,8 +66,10 @@ static void	exec_and_exit(char **cmd_args, int pipefd[2][2],
 
 static void	move_pipe(int pipefd[2][2])
 {
-	close(pipefd[0][0]);
-	close(pipefd[0][1]);
+	if (pipefd[0][0] != -1)
+		close(pipefd[0][0]);
+	if (pipefd[0][1] != -1)
+		close(pipefd[0][1]);
 	pipefd[0][0] = pipefd[1][0];
 	pipefd[0][1] = pipefd[1][1];
 }
@@ -81,16 +83,16 @@ int	main(int argc, char const *argv[])
 	int		wstatus;
 
 	cmd_arr = get_args(argc, argv);
-	if (pipe(pipefd[0]) == -1)
-		return (perror("Error creating the pipe"), free_arr_arr(&cmd_arr), 1);
+	pipefd[0][1] = -1;
+	pipefd[0][0] = open((char *)argv[1], O_RDONLY);
+	if (pipefd[0][0] < 0)
+		perror("Could not open infile");
 	tmp = 0;
 	while (tmp++ < argc - 3)
 	{
 		cpid = spawn_child(pipefd, &cmd_arr);
 		if (cpid == 0)
 			exec_and_exit(cmd_arr[tmp], pipefd, &cmd_arr);
-		else if (tmp == 1)
-			write_infile_to_pipe(pipefd[0], (char *)argv[1]);
 		move_pipe(pipefd);
 		wait(&wstatus);
 	}

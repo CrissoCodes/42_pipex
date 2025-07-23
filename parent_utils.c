@@ -18,21 +18,6 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 
-int	write_infile_to_pipe(int pipefd[2], char *file_path)
-{
-	char	*infile;
-	ssize_t	tmp;
-
-	close(pipefd[0]);
-	tmp = read_full_file(&infile, file_path);
-	if (tmp < 0)
-		return (1);
-	write(pipefd[1], infile, tmp);
-	close(pipefd[1]);
-	free(infile);
-	return (0);
-}
-
 static int	copy_to_fd(int fd_out, int fd_in)
 {
 	const size_t	buff_size = 1024;

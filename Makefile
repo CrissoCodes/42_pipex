@@ -12,7 +12,6 @@ SRCS :=	main.c \
 		parse_cmds.c \
 		parent_utils.c \
 		execute_command.c \
-		read_infile.c \
 		clean_up.c
 
 OBJS_DIR :=	./objs

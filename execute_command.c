@@ -21,10 +21,14 @@ extern char	**environ;
 
 static void	close_pipe(int pipefd[2][2])
 {
-	close(pipefd[0][0]);
-	close(pipefd[0][1]);
-	close(pipefd[1][0]);
-	close(pipefd[1][1]);
+	if (pipefd[0][0] != -1)
+		close(pipefd[0][0]);
+	if (pipefd[0][1] != -1)
+		close(pipefd[0][1]);
+	if (pipefd[1][0] != -1)
+		close(pipefd[1][0]);
+	if (pipefd[1][1] != -1)
+		close(pipefd[1][1]);
 }
 
 static char	**get_path(void)
